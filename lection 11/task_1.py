@@ -9,3 +9,24 @@
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+import time
+from selenium.webdriver.support.ui import WebDriverWait
+
+
+browser = webdriver.Chrome()
+browser.get('https://saby.ru/')
+wait = WebDriverWait(browser, 10)
+try:
+    contacts_btn = browser.find_element(By.CSS_SELECTOR, '[href="/contacts"]')
+    contacts_btn.click()
+    browser.find_element(By.CSS_SELECTOR, '[href="https://tensor.ru/"]').click()
+    time.sleep(2)
+    browser.switch_to.window(browser.window_handles[1])
+    time.sleep(0.5)
+    banner = browser.find_element(By.CSS_SELECTOR, '[class="tensor_ru-Index__block4-bg"]')
+    assert 'Сила в людях' in banner.text, 'Не нашли силу в людях'
+    banner.find_element(By.CSS_SELECTOR, '[href="/about"]').click()
+    time.sleep(2)
+    assert browser.current_url == 'https://tensor.ru/about', 'Не получилось сравнить URL страницы'
+finally:
+    browser.quit()
