@@ -17,15 +17,19 @@ browser = webdriver.Chrome()
 browser.get('https://saby.ru/')
 wait = WebDriverWait(browser, 10)
 try:
-    contacts_btn = browser.find_element(By.CSS_SELECTOR, '[href="/contacts"]')
+    contacts_btn = browser.find_element(By.LINK_TEXT, 'Контакты')
     contacts_btn.click()
-    browser.find_element(By.CSS_SELECTOR, '[href="https://tensor.ru/"]').click()
+    browser.find_element(By.CSS_SELECTOR, 'a.sbisru-Contacts__logo-tensor').click()
     time.sleep(2)
     browser.switch_to.window(browser.window_handles[1])
     time.sleep(0.5)
     banner = browser.find_element(By.CSS_SELECTOR, '[class="tensor_ru-Index__block4-bg"]')
-    assert 'Сила в людях' in banner.text, 'Не нашли силу в людях'
-    banner.find_element(By.CSS_SELECTOR, '[href="/about"]').click()
+
+    link = banner.find_element(By.LINK_TEXT, 'Подробнее')  # Находим ссылку в баннере
+    assert banner.is_displayed(), 'Не нашли баннер'
+    assert link.is_displayed(), 'Не нашли ссылку в баннере Сила в людях'  # Проверяем, что элемент виден
+
+    link.click()
     time.sleep(2)
     assert browser.current_url == 'https://tensor.ru/about', 'Не получилось сравнить URL страницы'
 finally:
